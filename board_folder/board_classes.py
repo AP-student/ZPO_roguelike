@@ -1,4 +1,5 @@
 import math
+import random
 
 BIOME_SIZE = 5
 BOARD_SIZE = 2 * BIOME_SIZE
@@ -23,7 +24,7 @@ class Biome:
         no_of_chests = math.random.randint(1, 3)
 
     def is_in_biome(self, x, y):
-        return (x >= self.offset_x and x < self.offset_x + BIOME_SIZE and y >= self.offset_y and y < self.offset_y + BIOME_SIZE)
+        return (x >= self.offset_x() and x < self.offset_x() + BIOME_SIZE and y >= self.offset_y() and y < self.offset_y() + BIOME_SIZE)
 
 
 class OrdinaryBiome(Biome):
@@ -78,15 +79,18 @@ class UndergroundBiome(Biome):
 ALL_BIOMES = [OrdinaryBiome, FireBiome, ForestBiome, UndergroundBiome] #, Ice, Sea, Desert]
 
 class Board:
+    #LLM: Claude; QUARTER_OFFSETS i __init__
     # lewy górny róg każdej ćwiartki: (x, y)
     QUARTER_OFFSETS = [(0, 0), (BIOME_SIZE, 0),
                        (0, BIOME_SIZE), (BIOME_SIZE, BIOME_SIZE)]
  
     def __init__(self):
        
-        biome_classes = math.random.choice(ALL_BIOMES, 4)
+        biome_classes = random.choices(ALL_BIOMES, k=4)
         if len(biome_classes) != 4:
             raise ValueError("Plansza wymaga dokładnie czterech biomów.")
  
-        self.biomes_ = [cls(ox, oy)
-                        for cls, (ox, oy) in zip(biome_classes, self.QUARTER_OFFSETS)]
+        self.__biomes = [cls(ox, oy)
+                         for cls, (ox, oy) in zip(biome_classes, self.QUARTER_OFFSETS)]
+
+    def biomes(self): return self.__biomes
